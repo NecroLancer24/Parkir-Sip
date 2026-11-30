@@ -162,5 +162,9 @@ class ParkingDataSeeder extends Seeder
     /*             'waktu_keluar' => null, */
     /*         ]); */
     /*     } */
+
+    public function run(): void
+    {
+        // Data contoh dinonaktifkan sementara.
     }
 }

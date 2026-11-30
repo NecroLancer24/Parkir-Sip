@@ -17,20 +17,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class DashboardController extends Controller
 {
     /**
-     * Display the parking management dashboard.
+     * Menampilkan halaman utama Ringkasan Parkir (Overview).
      */
     public function index(Request $request): View
     {
-        $totalSlots = slot::count();
-        $occupiedSlots = slot::where('status_slot', true)->count();
-        $availableSlots = $totalSlots - $occupiedSlots;
-        $activeLogs = parking_log::whereNull('waktu_keluar')->count();
+        // 1. Ambil 24 slot untuk 1 area parkir utama
+        $slots = slot::with('sensor')->orderBy('nomer_slot')->limit(24)->get();
+        $totalSlots = $slots->count();
+        $occupiedSlots = $slots->where('status_slot', true)->count();
+        $availableSlots = max($totalSlots - $occupiedSlots, 0);
 
         $slotTerpilih = $request->filled('slot')
             ? slot::with('sensor')->find($request->integer('slot'))
             : null;
-<<<<<<< Updated upstream
-=======
 
         $riwayatSlot = $slotTerpilih
             ? $slotTerpilih->parkingLogs()
@@ -42,24 +41,22 @@ class DashboardController extends Controller
         // 2. Hitung kendaraan masuk & keluar hari ini
         $entriesToday = parking_log::whereDate('waktu_masuk', today())->count();
         $exitsToday = parking_log::whereDate('waktu_keluar', today())->count();
->>>>>>> Stashed changes
 
-        $riwayatSlot = $slotTerpilih
-            ? $slotTerpilih->parkingLogs()->with(['pengguna', 'sensor'])->orderByDesc('waktu_masuk')->get()
-            : collect();
+        // 3. Data grafik Aktivitas Kendaraan per 2 jam (00:00 - 22:00)
+        $hourlyBuckets = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
+        $entriesSeries = [];
+        $exitsSeries = [];
 
-        $slots = slot::with('sensor')->orderBy('nomer_slot')->get();
+        foreach ($hourlyBuckets as $startHour) {
+            $endHour = $startHour + 1;
+            $entriesSeries[] = parking_log::whereDate('waktu_masuk', today())
+                ->whereRaw('HOUR(waktu_masuk) BETWEEN ? AND ?', [$startHour, $endHour])
+                ->count();
+            $exitsSeries[] = parking_log::whereDate('waktu_keluar', today())
+                ->whereRaw('HOUR(waktu_keluar) BETWEEN ? AND ?', [$startHour, $endHour])
+                ->count();
+        }
 
-<<<<<<< Updated upstream
-        $floors = $slots
-            ->groupBy(fn (slot $slotModel) => $slotModel->lokasi ?? 'Lantai 1')
-            ->sortBy(fn ($floorSlots, $label) => (int) filter_var($label, FILTER_SANITIZE_NUMBER_INT))
-            ->map(fn ($floorSlots, $label) => [
-                'label' => $label,
-                'number' => (int) filter_var($label, FILTER_SANITIZE_NUMBER_INT),
-                'slots' => $floorSlots->sortBy('nomer_slot')->values(),
-            ])
-=======
         $maxChartVal = max(10, (int) ceil(max(array_merge($entriesSeries, $exitsSeries, [1])) / 10) * 10);
         $entriesPath = $this->buildSvgLinePath($entriesSeries, $maxChartVal);
         $exitsPath = $this->buildSvgLinePath($exitsSeries, $maxChartVal);
@@ -127,43 +124,30 @@ class DashboardController extends Controller
         $recentActivities = $recentActivities
             ->sortByDesc('timestamp')
             ->take(5)
->>>>>>> Stashed changes
             ->values();
-
-        // Active floor: explicit ?lantai=, otherwise the floor of the selected slot.
-        $activeFloorIndex = $floors->search(
-            fn ($floor) => $floor['label'] === 'Lantai '.$request->integer('lantai'),
-        );
-
-        if ($activeFloorIndex === false && $slotTerpilih) {
-            $activeFloorIndex = $floors->search(
-                fn ($floor) => $floor['slots']->contains('id_slot', $slotTerpilih->id_slot),
-            );
-        }
-
-        $activeFloorIndex = $activeFloorIndex === false ? 0 : $activeFloorIndex;
 
         return view('dashboard', [
             'statistik' => [
                 'total_slot' => $totalSlots,
                 'slot_terisi' => $occupiedSlots,
-                'slot_tersedia' => max($availableSlots, 0),
-                'persen_terisi' => $totalSlots > 0 ? round(($occupiedSlots / $totalSlots) * 100) : 0,
+                'slot_tersedia' => $availableSlots,
+                'persen_terisi' => $totalSlots > 0
+                    ? round(($occupiedSlots / $totalSlots) * 100)
+                    : 0,
+                'entries_hari_ini' => $entriesToday,
+                'exits_hari_ini' => $exitsToday,
+            ],
+            'chart' => [
+                'max_y' => $maxChartVal,
+                'entries_path' => $entriesPath,
+                'exits_path' => $exitsPath,
+                'labels' => ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
             ],
             'slots' => $slots,
             'floors' => $floors,
-<<<<<<< Updated upstream
-            'activeFloor' => $floors->get($activeFloorIndex),
-            'activeFloorIndex' => $activeFloorIndex,
-            'riwayatTerbaru' => parking_log::with(['pengguna', 'slot'])
-                ->latest('waktu_masuk')
-                ->limit(5)
-                ->get(),
-=======
             'activeFloor' => $floors->first(),
             'activeFloorIndex' => 0,
             'recentActivities' => $recentActivities,
->>>>>>> Stashed changes
             'slotTerpilih' => $slotTerpilih,
             'riwayatSlot' => $riwayatSlot,
             'logAktifSlot' => $riwayatSlot->firstWhere('waktu_keluar', null),
@@ -171,10 +155,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * Display a paginated, searchable table of parking logs.
+     * Endpoint JSON ringan untuk auto-refresh denah parkir tiap 5 detik.
      */
-<<<<<<< Updated upstream
-=======
     public function liveData(): JsonResponse
     {
         $slots = slot::with('sensor')->orderBy('nomer_slot')->limit(24)->get();
@@ -228,20 +210,18 @@ class DashboardController extends Controller
         return 'M '.implode(' L ', $points);
     }
 
->>>>>>> Stashed changes
     public function parkingLog(Request $request): View
     {
         $cari = $request->string('q')->trim()->toString();
 
         return view('parking-log', [
-            'riwayatParkir' => $this->parkingLogQuery($cari)->paginate(15)->withQueryString(),
+            'riwayatParkir' => $this->parkingLogQuery($cari)
+                ->paginate(15)
+                ->withQueryString(),
             'cari' => $cari,
         ]);
     }
 
-    /**
-     * Download the current parking log search results as an Excel workbook.
-     */
     public function exportParkingLog(Request $request): StreamedResponse
     {
         $cari = $request->string('q')->trim()->toString();
@@ -250,11 +230,6 @@ class DashboardController extends Controller
             ->download('parking-log-'.now()->format('Y-m-d').'.xlsx');
     }
 
-    /**
-     * Build the searchable parking log query shared by the table and export.
-     *
-     * @return Builder<parking_log>
-     */
     private function parkingLogQuery(string $cari): Builder
     {
         return parking_log::query()
@@ -265,7 +240,10 @@ class DashboardController extends Controller
                         ->where('slots.nomer_slot', 'like', "%{$cari}%")
                         ->orWhere('pengguna.nama', 'like', "%{$cari}%")
                         ->orWhere('pengguna.username', 'like', "%{$cari}%")
-                        ->orWhereRaw('CONVERT(sensors.plat_nomer USING utf8mb4) LIKE ?', ["%{$cari}%"]);
+                        ->orWhereRaw(
+                            'CONVERT(sensors.plat_nomer USING utf8mb4) LIKE ?',
+                            ["%{$cari}%"]
+                        );
                 });
             })
             ->leftJoin('slots', 'slots.id_slot', '=', 'parking_log.id_slot')
@@ -277,13 +255,11 @@ class DashboardController extends Controller
                 'slots.lokasi',
                 'pengguna.nama as nama_pengguna',
             ])
-            ->orderBy('slots.nomer_slot')
-            ->orderBy('parking_log.waktu_masuk', 'desc');
+            ->orderByRaw('parking_log.waktu_keluar IS NULL DESC')
+            ->orderByDesc('parking_log.waktu_masuk')
+            ->orderByDesc('parking_log.id_log');
     }
 
-    /**
-     * Display every recorded field for a single parking log entry.
-     */
     public function show(parking_log $log): View
     {
         $log->load(['pengguna', 'slot', 'sensor']);
@@ -293,9 +269,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    /**
-     * Display a single slot with its current status and parking history.
-     */
     public function slotShow(slot $slot): View
     {
         $slot->load('sensor');
@@ -312,9 +285,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    /**
-     * Stream a plate capture stored on the public disk.
-     */
     public function plateFile(string $path): StreamedResponse
     {
         $disk = Storage::disk('public');
@@ -324,9 +294,6 @@ class DashboardController extends Controller
         return $disk->response($path);
     }
 
-    /**
-     * Stream the raw plate capture uploaded by the ESP32-CAM.
-     */
     public function plateCapture(sensor $sensor): Response
     {
         abort_unless($sensor->hasPlateImage(), 404);
@@ -340,9 +307,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    /**
-     * Store a plate capture uploaded by an ESP32-CAM device.
-     */
     public function storePlateCapture(Request $request, parking_log $log): JsonResponse
     {
         $validated = $request->validate([

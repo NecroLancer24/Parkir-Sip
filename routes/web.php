@@ -2,16 +2,12 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
-<<<<<<< Updated upstream
-use Illuminate\Support\Facades\Route;
-=======
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
->>>>>>> Stashed changes
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -60,8 +56,6 @@ Route::get('/plate-captures/file/{path}', [DashboardController::class, 'plateFil
 
 Route::get('/plate-captures/{sensor}', [DashboardController::class, 'plateCapture'])
     ->name('plate-captures.show');
-<<<<<<< Updated upstream
-=======
 
 // 1. Menerima data kendaraan (foto) dari ESP32-CAM.
 // Slot sengaja dikosongkan dulu dan baru diisi saat ESP32 mengirim update slot.
@@ -325,4 +319,3 @@ Route::get('/hapus-data-coba', function () {
 
     return "BERSIH! Berhasil menghapus {$jumlahLog} baris uji coba dan {$jumlahFile} file foto.";
 })->middleware('auth');
->>>>>>> Stashed changes
