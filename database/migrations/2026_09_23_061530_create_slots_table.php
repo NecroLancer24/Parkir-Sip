@@ -19,7 +19,6 @@ return new class extends Migration
                 ->onDelete('cascade');
             $table->string('nomer_slot', 10);
             $table->boolean('status_slot')->default(0);
-            $table->string('lokasi', 50)->nullable();
             $table->timestamps();
         });
     }

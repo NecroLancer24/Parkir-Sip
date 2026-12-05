@@ -46,12 +46,11 @@ class ParkingLogExport
      */
     private function worksheetXml(): string
     {
-        $headers = ['Slot', 'Lokasi', 'Plat', 'Pengguna', 'Kendaraan', 'Masuk', 'Keluar', 'Tarif', 'Status'];
-        $widths = [12, 18, 20, 24, 12, 20, 20, 14, 12];
+        $headers = ['Slot', 'Plat', 'Pengguna', 'Kendaraan', 'Masuk', 'Keluar', 'Tarif', 'Status'];
+        $widths = [12, 20, 24, 12, 20, 20, 14, 12];
 
         $rows = $this->logs->map(fn (parking_log $log): array => [
             $log->nomer_slot,
-            $log->lokasi ?? '-',
             $this->plateFor($log),
             $log->nama_pengguna,
             $log->jenisKendaraanLabel(),

@@ -9,7 +9,7 @@
         </div>
 
         <form method="GET" action="{{ route('parking-log') }}" class="flex flex-wrap items-center gap-2">
-            <label class="flex h-8 w-[240px] items-center gap-2 rounded-lg border border-line bg-white px-3">
+            <label class="flex h-8 w-[240px] items-center gap-2 rounded-lg border border-line bg-surface px-3">
                 <x-icon name="search" class="size-3.5 shrink-0 text-ink-muted" />
                 <input type="search" name="q" value="{{ $cari }}" placeholder="Cari slot, plat, pengguna..."
                     class="w-full min-w-0 bg-transparent text-[12px] text-ink placeholder:text-ink-muted focus:outline-none">
@@ -21,14 +21,14 @@
             </button>
 
             <button type="submit" formaction="{{ route('parking-log.export') }}"
-                class="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-white px-3 text-[12px] font-medium text-ink-soft transition-colors hover:bg-subtle">
+                class="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[12px] font-medium text-ink-soft transition-colors hover:bg-subtle">
                 <x-icon name="download" class="size-3.5 text-ink-muted" />
                 Ekspor
             </button>
 
             @if ($cari !== '')
             <a href="{{ route('parking-log') }}"
-                class="inline-flex h-8 items-center rounded-lg border border-line bg-white px-3 text-[12px] font-medium text-ink-soft transition-colors hover:bg-subtle">
+                class="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-[12px] font-medium text-ink-soft transition-colors hover:bg-subtle">
                 Atur ulang
             </a>
             @endif
@@ -36,14 +36,13 @@
     </div>
 
     {{-- Tabel log parkir --}}
-    <section class="mt-6 overflow-hidden rounded-xl border border-line-soft bg-white shadow-card">
+    <section class="mt-6 overflow-hidden rounded-xl border border-line-soft bg-surface shadow-card">
         <div class="overflow-x-auto">
             <table class="w-full text-left">
                 <thead>
                     <tr
                         class="border-b border-line-soft bg-subtle text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                         <th class="px-[18px] py-3 font-semibold">Slot</th>
-                        <th class="px-[18px] py-3 font-semibold">Lokasi</th>
                         <th class="px-[18px] py-3 font-semibold">Plat</th>
                         <th class="px-[18px] py-3 font-semibold">Pengguna</th>
                         <th class="px-[18px] py-3 font-semibold">Masuk</th>
@@ -73,10 +72,6 @@
                                     Menunggu slot
                                 </span>
                             @endif
-                        </td>
-
-                        <td class="whitespace-nowrap px-[18px] py-3.5 text-[13px] text-ink-soft">
-                            {{ $log->lokasi ?? '-' }}
                         </td>
 
                         <td class="whitespace-nowrap px-[18px] py-3.5">

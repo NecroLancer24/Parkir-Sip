@@ -24,7 +24,6 @@ function createPreviewSlot(array $attributes = []): slot
         'id_sensor' => $sensor->id_sensor,
         'nomer_slot' => $attributes['nomer_slot'] ?? 'A-07',
         'status_slot' => $attributes['status_slot'] ?? true,
-        'lokasi' => $attributes['lokasi'] ?? 'Lantai 2',
     ]);
 }
 
@@ -53,28 +52,27 @@ function createPreviewLog(slot $targetSlot, array $attributes = []): parking_log
 test('the overview floor plan links each slot to the inline detail below the preview', function () {
     $this->actingAs(User::factory()->make());
 
-    $slot = createPreviewSlot(['nomer_slot' => 'A-07', 'lokasi' => 'Lantai 2']);
+    $slot = createPreviewSlot(['nomer_slot' => 'A-07']);
 
     $this->get(route('dashboard'))
         ->assertOk()
         ->assertSee(route('dashboard', ['slot' => $slot->id_slot]).'#slot-detail', false);
 });
 
-test('the parking map renders at most twenty-four linked slots', function () {
+test('the parking map renders at most three linked slots', function () {
     $this->actingAs(User::factory()->make());
 
     foreach (range(1, 30) as $number) {
         createPreviewSlot([
             'nomer_slot' => 'A-'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
-            'lokasi' => 'Lantai 1',
             'status_slot' => false,
         ]);
     }
 
     $response = $this->get(route('dashboard'))->assertOk();
 
-    expect(substr_count($response->getContent(), '#slot-detail'))->toBe(24)
-        ->and($response->getContent())->toContain('24 tersedia');
+    expect(substr_count($response->getContent(), '#slot-detail'))->toBe(3)
+        ->and($response->getContent())->toContain('3 tersedia');
 });
 
 test('the overview renders one parking area without floor tabs', function () {
@@ -86,7 +84,6 @@ test('the overview renders one parking area without floor tabs', function () {
         foreach (range(1, 8) as $number) {
             createPreviewSlot([
                 'nomer_slot' => $letter.'-'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
-                'lokasi' => 'Lantai '.$floor,
                 'status_slot' => $number % 2 === 0,
             ]);
         }
@@ -94,7 +91,7 @@ test('the overview renders one parking area without floor tabs', function () {
 
     $response = $this->get(route('dashboard', ['lantai' => 2]))->assertOk();
 
-    expect(substr_count($response->getContent(), '#slot-detail'))->toBe(24);
+    expect(substr_count($response->getContent(), '#slot-detail'))->toBe(3);
 
     $response
         ->assertSee('Denah parkir')
@@ -106,21 +103,21 @@ test('the overview renders one parking area without floor tabs', function () {
 test('selecting a slot opens its inline detail below the plan', function () {
     $this->actingAs(User::factory()->make());
 
-    createPreviewSlot(['nomer_slot' => 'A-01', 'lokasi' => 'Lantai 1']);
+    createPreviewSlot(['nomer_slot' => 'A-01']);
 
-    $slot = createPreviewSlot(['nomer_slot' => 'B-01', 'lokasi' => 'Lantai 2']);
+    $slot = createPreviewSlot(['nomer_slot' => 'B-01']);
     createPreviewLog($slot);
 
     $this->get(route('dashboard', ['slot' => $slot->id_slot]))
         ->assertOk()
         ->assertSee('Slot B-01')
-        ->assertDontSee('A-01');
+        ->assertDontSee('Slot A-01');
 });
 
 test('the overview shows the selected slot detail below the floor plan', function () {
     $this->actingAs(User::factory()->make());
 
-    $slot = createPreviewSlot(['nomer_slot' => 'A-07', 'lokasi' => 'Lantai 2']);
+    $slot = createPreviewSlot(['nomer_slot' => 'A-07']);
     $log = createPreviewLog($slot);
 
     $this->get(route('dashboard', ['slot' => $slot->id_slot]))
@@ -135,25 +132,26 @@ test('the overview shows the selected slot detail below the floor plan', functio
 test('occupied slots render red in the slot preview', function () {
     $this->actingAs(User::factory()->make());
 
-    createPreviewSlot(['nomer_slot' => 'A-01', 'lokasi' => 'Lantai 1', 'status_slot' => true]);
-    createPreviewSlot(['nomer_slot' => 'A-02', 'lokasi' => 'Lantai 1', 'status_slot' => false]);
+    createPreviewSlot(['nomer_slot' => 'A-01', 'status_slot' => true]);
+    createPreviewSlot(['nomer_slot' => 'A-02', 'status_slot' => false]);
 
     $this->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('bg-[#fdecec]')
-        ->assertSee('bg-[#cd5c5c]');
+        ->assertSee('bg-slot-bg-occupied')
+        ->assertSee('bg-car')
+        ->assertSee('text-slot-number-occupied');
 });
 
 test('available slots keep the green preview color', function () {
     $this->actingAs(User::factory()->make());
 
-    createPreviewSlot(['nomer_slot' => 'A-01', 'lokasi' => 'Lantai 1', 'status_slot' => false]);
+    createPreviewSlot(['nomer_slot' => 'A-01', 'status_slot' => false]);
 
     $this->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('bg-[#e8f5f1]')
-        ->assertDontSee('bg-[#fdecec]')
-        ->assertDontSee('bg-[#edf1f3]');
+        ->assertSee('bg-brand-soft')
+        ->assertDontSee('bg-slot-bg-occupied')
+        ->assertDontSee('text-slot-number-occupied');
 });
 
 test('the live data endpoint requires authentication', function () {
@@ -161,18 +159,34 @@ test('the live data endpoint requires authentication', function () {
         ->assertRedirect(route('login'));
 });
 
-test('the live data endpoint returns the current parking area for operators', function () {
+test('the live data endpoint returns every dashboard section for operators', function () {
     $this->actingAs(User::factory()->make());
 
-    createPreviewSlot(['nomer_slot' => 'A-01', 'lokasi' => 'Lantai 1', 'status_slot' => true]);
+    $slot = createPreviewSlot(['nomer_slot' => 'A-01', 'status_slot' => true]);
 
-    $this->getJson(route('dashboard.live-data'))
+    createPreviewLog($slot, ['waktu_masuk' => now()->subMinutes(5)]);
+
+    $response = $this->getJson(route('dashboard.live-data'))
         ->assertOk()
-        ->assertJsonStructure(['available', 'occupied', 'total', 'percent', 'floor_html'])
+        ->assertJsonStructure([
+            'available',
+            'occupied',
+            'total',
+            'percent',
+            'floor_html',
+            'overview_html',
+        ])
         ->assertJson([
             'available' => 0,
             'occupied' => 1,
             'total' => 1,
             'percent' => 100,
         ]);
+
+    // Statistik, denah, detail slot, dan aktivitas/parking log ikut ter-render ulang.
+    expect($response->json('overview_html'))
+        ->toContain('Slot tersedia')
+        ->toContain('Denah slot parkir')
+        ->toContain('Aktivitas terbaru')
+        ->toContain('Kendaraan masuk');
 });

@@ -14,7 +14,6 @@ test('the single floor seeder creates twenty-four available slots on the first f
 
     expect(slot::count())->toBe(24)
         ->and(sensor::count())->toBe(24)
-        ->and(slot::where('lokasi', 'Lantai 1')->count())->toBe(24)
         ->and(slot::where('status_slot', true)->count())->toBe(0);
 
     // Running it again must not duplicate the slots.
@@ -30,9 +29,9 @@ test('the seeder creates seventy-two slots across three floors', function () {
     expect(slot::count())->toBe(72)
         ->and(sensor::count())->toBe(72);
 
-    foreach (['A' => 1, 'B' => 2, 'C' => 3] as $letter => $floor) {
+    foreach (['A', 'B', 'C'] as $letter) {
         $floorSlots = slot::query()
-            ->where('lokasi', 'Lantai '.$floor)
+            ->where('nomer_slot', 'like', $letter.'-%')
             ->orderBy('nomer_slot')
             ->get();
 

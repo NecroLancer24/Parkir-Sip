@@ -1,7 +1,7 @@
 @props(['label', 'icon'])
 
 <div
-    {{ $attributes->merge(['class' => 'flex min-h-[115px] flex-col justify-between rounded-xl border border-line-soft bg-white p-4 shadow-card']) }}
+    {{ $attributes->merge(['class' => 'flex min-h-[115px] flex-col justify-between rounded-xl border border-line-soft bg-surface p-4 shadow-card']) }}
 >
     <div class="flex items-start justify-between gap-3">
         <p class="text-[12.5px] text-ink-soft">{{ $label }}</p>

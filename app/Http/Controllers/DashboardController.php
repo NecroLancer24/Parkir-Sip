@@ -21,8 +21,21 @@ class DashboardController extends Controller
      */
     public function index(Request $request): View
     {
-        // 1. Ambil 24 slot untuk 1 area parkir utama
-        $slots = slot::with('sensor')->orderBy('nomer_slot')->limit(24)->get();
+        return view('dashboard', $this->overviewData($request));
+    }
+
+    /**
+     * Data yang dipakai halaman ringkasan dan auto-refresh tiap 5 detik.
+     *
+     * @return array<string, mixed>
+     */
+    private function overviewData(Request $request): array
+    {
+        // 1. Ambil 3 slot untuk area parkir utama
+        $slots = slot::with([
+            'sensor',
+            'parkingLogs' => fn ($query) => $query->whereNull('waktu_keluar')->latest('waktu_masuk'),
+        ])->orderBy('nomer_slot')->limit(3)->get();
         $totalSlots = $slots->count();
         $occupiedSlots = $slots->where('status_slot', true)->count();
         $availableSlots = max($totalSlots - $occupiedSlots, 0);
@@ -126,7 +139,7 @@ class DashboardController extends Controller
             ->take(5)
             ->values();
 
-        return view('dashboard', [
+        return [
             'statistik' => [
                 'total_slot' => $totalSlots,
                 'slot_terisi' => $occupiedSlots,
@@ -151,39 +164,30 @@ class DashboardController extends Controller
             'slotTerpilih' => $slotTerpilih,
             'riwayatSlot' => $riwayatSlot,
             'logAktifSlot' => $riwayatSlot->firstWhere('waktu_keluar', null),
-        ]);
+        ];
     }
 
     /**
-     * Endpoint JSON ringan untuk auto-refresh denah parkir tiap 5 detik.
+     * Endpoint JSON untuk auto-refresh seluruh isi dashboard tiap 5 detik.
      */
-    public function liveData(): JsonResponse
+    public function liveData(Request $request): JsonResponse
     {
-        $slots = slot::with('sensor')->orderBy('nomer_slot')->limit(24)->get();
-        $totalSlots = $slots->count();
-        $occupiedSlots = $slots->where('status_slot', true)->count();
-        $availableSlots = max($totalSlots - $occupiedSlots, 0);
+        $data = $this->overviewData($request);
 
-        $floors = collect([
-            [
-                'label' => 'Area Parkir',
-                'number' => 1,
-                'slots' => $slots->values(),
-            ],
-        ]);
-
+        $overviewHtml = view('dashboard.overview', $data)->render();
         $floorHtml = view('components.floor-plan', [
-            'floors' => $floors,
+            'floors' => $data['floors'],
             'activeFloorIndex' => 0,
-            'selectedId' => null,
+            'selectedId' => $data['slotTerpilih']?->id_slot,
         ])->render();
 
         return response()->json([
-            'available' => $availableSlots,
-            'occupied' => $occupiedSlots,
-            'total' => $totalSlots,
-            'percent' => $totalSlots > 0 ? round(($occupiedSlots / $totalSlots) * 100) : 0,
+            'available' => $data['statistik']['slot_tersedia'],
+            'occupied' => $data['statistik']['slot_terisi'],
+            'total' => $data['statistik']['total_slot'],
+            'percent' => $data['statistik']['persen_terisi'],
             'floor_html' => $floorHtml,
+            'overview_html' => $overviewHtml,
         ]);
     }
 
@@ -252,7 +256,6 @@ class DashboardController extends Controller
             ->select([
                 'parking_log.*',
                 'slots.nomer_slot',
-                'slots.lokasi',
                 'pengguna.nama as nama_pengguna',
             ])
             ->orderByRaw('parking_log.waktu_keluar IS NULL DESC')

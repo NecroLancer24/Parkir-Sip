@@ -33,7 +33,7 @@
                     autocomplete="email"
                     placeholder="nama@instansi.co.id"
                     @class([
-                        'h-11 w-full rounded-[10px] border bg-white pl-10 pr-3 text-[12.5px] text-ink placeholder:text-ink-muted transition-colors focus:outline-none focus:ring-2',
+                        'h-11 w-full rounded-[10px] border bg-surface pl-10 pr-3 text-[12.5px] text-ink placeholder:text-ink-muted transition-colors focus:outline-none focus:ring-2',
                         'border-line focus:border-brand focus:ring-brand/15' => ! $errors->has('email'),
                         'border-red-300 focus:border-red-400 focus:ring-red-100' => $errors->has('email'),
                     ])
@@ -61,7 +61,7 @@
                     autocomplete="current-password"
                     placeholder="••••••••"
                     @class([
-                        'h-11 w-full rounded-[10px] border bg-white pl-10 pr-11 text-[12.5px] text-ink placeholder:text-ink-muted transition-colors focus:outline-none focus:ring-2',
+                        'h-11 w-full rounded-[10px] border bg-surface pl-10 pr-11 text-[12.5px] text-ink placeholder:text-ink-muted transition-colors focus:outline-none focus:ring-2',
                         'border-line focus:border-brand focus:ring-brand/15' => ! $errors->has('password'),
                         'border-red-300 focus:border-red-400 focus:ring-red-100' => $errors->has('password'),
                     ])
@@ -117,7 +117,7 @@
     <button
         type="button"
         title="Masuk dengan Google belum dikonfigurasi"
-        class="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-line bg-white text-[12px] font-medium text-ink-soft transition-colors hover:bg-subtle"
+        class="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-line bg-surface text-[12px] font-medium text-ink-soft transition-colors hover:bg-subtle"
     >
         <x-icon name="google" class="size-4" />
         Google

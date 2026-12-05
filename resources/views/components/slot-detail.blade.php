@@ -6,7 +6,7 @@
     $isOccupied = $slotModel->status_slot;
 @endphp
 
-<section id="slot-detail" class="mt-6 overflow-hidden rounded-xl border border-line-soft bg-white shadow-card">
+<section id="slot-detail" class="mt-6 overflow-hidden rounded-xl border border-line-soft bg-surface shadow-card">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft bg-subtle px-[18px] py-4">
         <div class="flex items-center gap-2.5">
             <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
@@ -15,7 +15,6 @@
 
             <div>
                 <h2 class="text-[15px] font-semibold text-ink">Slot {{ $slotModel->nomer_slot }}</h2>
-                <p class="mt-0.5 text-[11.5px] text-ink-muted">{{ $slotModel->lokasi ?? 'Lokasi belum diketahui' }}</p>
             </div>
         </div>
 
@@ -53,7 +52,7 @@
     <div class="grid gap-5 p-[18px] xl:grid-cols-[minmax(0,1fr)_320px]">
         {{-- Parking history --}}
         <div class="overflow-hidden rounded-lg border border-line-soft">
-            <div class="flex items-center justify-between border-b border-line-soft bg-white px-3.5 py-3">
+            <div class="flex items-center justify-between border-b border-line-soft bg-surface px-3.5 py-3">
                 <h3 class="text-[13px] font-semibold text-ink">Riwayat parkir</h3>
                 <span class="text-[11px] text-ink-muted">{{ $logs->count() }} catatan</span>
             </div>
@@ -153,11 +152,6 @@
 
                 <dl class="mt-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="text-[11.5px] text-ink-soft">Lokasi</dt>
-                        <dd class="text-[12px] font-medium text-ink">{{ $slotModel->lokasi ?? '-' }}</dd>
-                    </div>
-
-                    <div class="flex items-center justify-between gap-3">
                         <dt class="text-[11.5px] text-ink-soft">ID Sensor</dt>
                         <dd class="font-mono text-[12px] text-ink">#{{ $slotModel->id_sensor }}</dd>
                     </div>
@@ -216,7 +210,7 @@
                         <x-icon name="arrow-right" class="size-3.5" />
                     </a>
                 @else
-                    <div class="mt-3 flex flex-col items-center gap-1.5 rounded-lg bg-white px-3 py-6 text-center">
+                    <div class="mt-3 flex flex-col items-center gap-1.5 rounded-lg bg-surface px-3 py-6 text-center">
                         <span class="grid size-9 place-items-center rounded-full bg-brand-soft text-brand">
                             <x-icon name="parking" class="size-4" />
                         </span>

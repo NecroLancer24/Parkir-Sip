@@ -24,7 +24,6 @@ function createTariffParkingLog(array $attributes = []): parking_log
         'id_sensor' => $sensor->id_sensor,
         'nomer_slot' => 'A-01',
         'status_slot' => true,
-        'lokasi' => 'Lantai 1',
     ]);
 
     $pengguna = pengguna::create([
@@ -103,5 +102,5 @@ test('the overview shows the parking map with its availability legend', function
         ->assertSee('Terisi')
         ->assertSee('Tersedia')
         ->assertSee('0 tersedia')
-        ->assertDontSee('A-01');
+        ->assertSee('A-01');
 });

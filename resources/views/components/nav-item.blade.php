@@ -19,7 +19,7 @@
     @if ($badge)
         <span @class([
             'min-w-[18px] rounded-md px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none',
-            'bg-white/70 text-brand' => $active,
+            'bg-surface/70 text-brand' => $active,
             'bg-canvas text-ink-soft' => ! $active,
         ])>{{ $badge }}</span>
     @endif

@@ -24,7 +24,6 @@ function createSlotDetailSlot(array $attributes = []): slot
         'id_sensor' => $sensor->id_sensor,
         'nomer_slot' => $attributes['nomer_slot'] ?? 'A-07',
         'status_slot' => $attributes['status_slot'] ?? true,
-        'lokasi' => $attributes['lokasi'] ?? 'Lantai 2',
     ]);
 }
 
@@ -60,13 +59,12 @@ test('guests are redirected away from the slot detail page', function () {
 test('the slot detail page shows the slot status and its parking history', function () {
     $this->actingAs(User::factory()->make());
 
-    $slot = createSlotDetailSlot(['nomer_slot' => 'A-07', 'lokasi' => 'Lantai 2']);
+    $slot = createSlotDetailSlot(['nomer_slot' => 'A-07']);
     $log = createSlotDetailLog($slot);
 
     $this->get(route('slots.show', $slot))
         ->assertOk()
         ->assertSee('Slot A-07')
-        ->assertSee('Lantai 2')
         ->assertSee('Terisi')
         ->assertSee('B 1234 ABC')
         ->assertSee('Ada Lovelace')
@@ -77,7 +75,7 @@ test('the slot detail page shows the slot status and its parking history', funct
 test('the overview renders the inline detail when a slot is selected', function () {
     $this->actingAs(User::factory()->make());
 
-    $slot = createSlotDetailSlot(['nomer_slot' => 'A-07', 'lokasi' => 'Lantai 2']);
+    $slot = createSlotDetailSlot(['nomer_slot' => 'A-07']);
 
     $this->get(route('dashboard', ['slot' => $slot->id_slot]))
         ->assertOk()

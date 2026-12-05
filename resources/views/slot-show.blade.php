@@ -21,8 +21,6 @@
             </h1>
 
             <p class="mt-1.5 text-[12.5px] text-ink-soft">
-                {{ $slot->lokasi ?? 'Lokasi belum diketahui' }}
-                <span class="px-1 text-ink-muted">·</span>
                 Sensor #{{ $slot->id_sensor }}
             </p>
         </div>
@@ -43,7 +41,7 @@
     <div class="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div class="space-y-5">
             {{-- Riwayat parkir --}}
-            <section class="overflow-hidden rounded-xl border border-line-soft bg-white shadow-card">
+            <section class="overflow-hidden rounded-xl border border-line-soft bg-surface shadow-card">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-[18px] py-4">
                     <div class="flex items-center gap-2.5">
                         <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
@@ -154,19 +152,14 @@
 
         {{-- Ringkasan slot --}}
         <aside class="space-y-5">
-            <section class="rounded-xl border border-line-soft bg-white p-[18px] shadow-card">
+            <section class="rounded-xl border border-line-soft bg-surface p-[18px] shadow-card">
                 <h2 class="text-[15px] font-semibold text-ink">Detail slot</h2>
-                <p class="mt-1 text-[11.5px] text-ink-muted">Perangkat dan lokasi slot ini</p>
+                <p class="mt-1 text-[11.5px] text-ink-muted">Perangkat slot ini</p>
 
                 <dl class="mt-4 space-y-4">
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-[11.5px] text-ink-soft">Slot</dt>
                         <dd class="font-mono text-[12.5px] font-semibold text-ink">{{ $slot->nomer_slot }}</dd>
-                    </div>
-
-                    <div class="flex items-center justify-between gap-3">
-                        <dt class="text-[11.5px] text-ink-soft">Lokasi</dt>
-                        <dd class="text-[12.5px] font-medium text-ink">{{ $slot->lokasi ?? '-' }}</dd>
                     </div>
 
                     <div class="flex items-center justify-between gap-3">
@@ -190,7 +183,7 @@
                 </div>
             </section>
 
-            <section class="rounded-xl border border-line-soft bg-white p-[18px] shadow-card">
+            <section class="rounded-xl border border-line-soft bg-surface p-[18px] shadow-card">
                 <h2 class="text-[15px] font-semibold text-ink">Sesi saat ini</h2>
                 <p class="mt-1 text-[11.5px] text-ink-muted">Kendaraan yang sedang terparkir</p>
 
@@ -232,7 +225,7 @@
                     </a>
                 @else
                     <div class="mt-4 flex flex-col items-center gap-2 rounded-lg bg-subtle px-3 py-8 text-center">
-                        <span class="grid size-10 place-items-center rounded-full bg-white text-brand">
+                        <span class="grid size-10 place-items-center rounded-full bg-surface text-brand">
                             <x-icon name="parking" class="size-5" />
                         </span>
                         <p class="text-[12.5px] font-medium text-ink">Slot kosong</p>

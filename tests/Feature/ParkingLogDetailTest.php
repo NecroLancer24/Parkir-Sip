@@ -30,7 +30,6 @@ function createParkingLog(array $attributes = []): parking_log
         'id_sensor' => $sensor->id_sensor,
         'nomer_slot' => 'A-01',
         'status_slot' => true,
-        'lokasi' => 'Lantai 1',
     ]);
 
     $pengguna = pengguna::create([
@@ -71,7 +70,6 @@ test('the parking log detail page shows the record fields and plate capture', fu
         ->assertSee('Ada Lovelace')
         ->assertSee('ada')
         ->assertSee('A-01')
-        ->assertSee('Lantai 1')
         ->assertSee('B 1234 ABC')
         ->assertSee($log->plateImageUrl(), false);
 });

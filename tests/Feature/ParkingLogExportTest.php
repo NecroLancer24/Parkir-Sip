@@ -25,7 +25,6 @@ function createExportParkingLog(array $attributes = []): parking_log
         'id_sensor' => $sensor->id_sensor,
         'nomer_slot' => $attributes['slot'] ?? 'A-01',
         'status_slot' => true,
-        'lokasi' => $attributes['location'] ?? 'Lantai 1',
     ]);
 
     $pengguna = pengguna::create([
@@ -85,7 +84,6 @@ test('the parking log can be exported as an excel file', function () {
         ->toContain('Slot')
         ->toContain('B 1234 ABC')
         ->toContain('Ada Lovelace')
-        ->toContain('Lantai 1')
         ->toContain('Tarif')
         ->toContain('Motor')
         ->toContain('Rp 4.000')

@@ -12,7 +12,7 @@ class slot extends Model
 
     protected $primaryKey = 'id_slot';
 
-    protected $fillable = ['id_sensor', 'nomer_slot', 'status_slot', 'lokasi'];
+    protected $fillable = ['id_sensor', 'nomer_slot', 'status_slot'];
 
     protected $casts = [
         'status_slot' => 'boolean',

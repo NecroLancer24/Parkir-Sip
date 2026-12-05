@@ -29,7 +29,7 @@ function uploadDevicePhoto(TestCase $test, array $parameters = []): void
 }
 
 test('an esp32-cam upload creates a parking log without a slot', function () {
-    uploadDevicePhoto($this, ['jenis_kendaraan' => 'mobil']);
+    uploadDevicePhoto($this, ['jenis_kendaraan' => 'motor']);
 
     $log = parking_log::query()->sole();
 
@@ -75,6 +75,30 @@ test('an update-slot without pending vehicle data does not occupy a slot or crea
 
     expect(parking_log::query()->count())->toBe(0)
         ->and(slot::query()->where('status_slot', true)->count())->toBe(0);
+});
+
+test('each sensor is bound to its own slot in the plan', function () {
+    uploadDevicePhoto($this);
+    uploadDevicePhoto($this);
+
+    $this->postJson('/update-slot', ['s1' => 0, 's2' => 1, 's3' => 0])
+        ->assertOk()
+        ->assertJson([
+            'status' => 'success',
+            'sensor_aktif' => 1,
+            'terisi' => 1,
+            'menunggu_slot' => 1,
+        ]);
+
+    $slots = slot::query()->orderBy('nomer_slot')->limit(3)->get();
+
+    expect($slots[0]->status_slot)->toBeFalse()
+        ->and($slots[1]->status_slot)->toBeTrue()
+        ->and($slots[2]->status_slot)->toBeFalse();
+
+    $assigned = parking_log::query()->whereNotNull('id_slot')->sole();
+
+    expect($assigned->id_slot)->toBe($slots[1]->id_slot);
 });
 
 test('an update-slot does not take over a slot whose vehicle has not exited', function () {
@@ -133,8 +157,7 @@ test('the parking log page shows vehicles that are still waiting for a slot', fu
 
     $this->get(route('parking-log.show', $log))
         ->assertOk()
-        ->assertSee('Belum ditentukan')
-        ->assertSee('Lokasi belum diketahui');
+        ->assertSee('Belum ditentukan');
 
     $this->get(route('dashboard'))
         ->assertOk()

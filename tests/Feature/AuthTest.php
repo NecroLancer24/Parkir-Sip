@@ -11,7 +11,7 @@ test('guests are redirected to the login page', function () {
 
 test('guests cannot run dashboard maintenance actions', function (string $path) {
     $this->get($path)->assertRedirect(route('login'));
-})->with(['/hapus-data-coba', '/randomize-slot', '/setup-denah-3-lantai']);
+})->with(['/hapus-data-coba', '/setup-denah-3-lantai']);
 
 test('the login page can be rendered', function () {
     $this->get(route('login'))

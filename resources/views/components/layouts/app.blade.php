@@ -25,7 +25,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-full bg-canvas font-sans text-ink antialiased">
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-[216px] flex-col bg-white px-[18px] pb-6 lg:flex">
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-[216px] flex-col bg-surface px-[18px] pb-6 lg:flex">
         <a href="{{ route('dashboard') }}" class="mt-7 flex items-center gap-2.5">
             <span class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-brand text-white">
                 <x-icon name="parking" :stroke="2" class="size-[19px]" />
@@ -68,7 +68,7 @@
     </aside>
 
     <div class="flex min-h-screen flex-col lg:pl-[216px]">
-        <header class="flex h-[76px] shrink-0 items-center gap-4 bg-white px-5 sm:px-7">
+        <header class="flex h-[76px] shrink-0 items-center gap-4 bg-surface px-5 sm:px-7">
            <div class="flex items-center">
     <img
         src="{{ asset('images/logo-jti-new.svg') }}"

@@ -23,10 +23,6 @@ class SingleFloorParkingSeeder extends Seeder
                 ->first();
 
             if ($existingSlot !== null) {
-                if ($existingSlot->lokasi !== 'Lantai 1') {
-                    $existingSlot->update(['lokasi' => 'Lantai 1']);
-                }
-
                 continue;
             }
 
@@ -39,7 +35,6 @@ class SingleFloorParkingSeeder extends Seeder
                 'id_sensor' => $sensor->id_sensor,
                 'nomer_slot' => $kodeSlot,
                 'status_slot' => false,
-                'lokasi' => 'Lantai 1',
             ]);
         }
 

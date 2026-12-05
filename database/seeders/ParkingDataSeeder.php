@@ -114,7 +114,6 @@ class ParkingDataSeeder extends Seeder
     /*                 'id_sensor' => $sensorModel->id_sensor, */
     /*                 'nomer_slot' => $letter . '-' . str_pad((string) $number, 2, '0', STR_PAD_LEFT), */
     /*                 'status_slot' => $sensorModel->status, */
-    /*                 'lokasi' => 'Lantai ' . ($letterIndex + 1), */
     /*             ]); */
     /*         } */
     /*     } */

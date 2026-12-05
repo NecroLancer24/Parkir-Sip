@@ -7,19 +7,28 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Surfaces */
+    /* ============================================================
+       PALET WARNA WEBSITE
+       Ubah nilai di bawah ini untuk mengganti warna seluruh halaman.
+       Semua view memakai token ini (bg-brand, text-ink, border-line, dst).
+       ============================================================ */
+
+    /* Permukaan */
     --color-canvas: #f5f7f8;
     --color-surface: #ffffff;
     --color-subtle: #f8fafa;
+    --color-night: #0f1f24;
 
-    /* Lines */
+    /* Garis */
     --color-line: #e3e9eb;
     --color-line-soft: #edf1f3;
 
-    /* Text */
+    /* Teks */
     --color-ink: #172c32;
     --color-ink-soft: #4e6269;
     --color-ink-muted: #91a5ae;
+    --color-legend: #718087;
+    --color-timestamp: #a0b0b8;
 
     /* Brand */
     --color-brand: #087f75;
@@ -27,8 +36,38 @@
     --color-brand-soft: #e8f5f1;
     --color-brand-line: #b1d8ce;
 
-    /* States */
+    /* Status & kendaraan */
     --color-warn: #d5b478;
+    --color-car: #cd5c5c;
+    --color-car-window: #f0cfcf;
+    --color-car-window-soft: #e5b8b8;
+
+    /* Denah slot parkir */
+    --color-slot-line: #a9d4c9;
+    --color-slot-hover: #ddf0ea;
+    --color-slot-line-occupied: #e39a9a;
+    --color-slot-bg-occupied: #fdecec;
+    --color-slot-bg-occupied-hover: #fbe2e2;
+    --color-slot-number: #6f8f88;
+    --color-slot-number-occupied: #b56a6a;
+    --color-slot-pillar-line: #aab9be;
+    --color-slot-pillar: #dbe5e8;
+
+    /* Panel login/register (dekorasi gerbang) */
+    --color-auth-panel: #103b3d;
+    --color-auth-glow: #2f827c;
+    --color-auth-stroke: #31585a;
+    --color-auth-card: #1d484a;
+    --color-auth-accent: #8fc6ba;
+    --color-auth-heading: #f2f7f6;
+    --color-auth-copy: #acc9c7;
+    --color-auth-copy-soft: #7fa5a1;
+    --color-auth-title: #e7efee;
+    --color-auth-post: #1f4d4d;
+    --color-auth-lamp: #255955;
+    --color-auth-green: #35a08f;
+    --color-auth-road: #12373c;
+    --color-auth-beam: #dff0ea;
 
     --shadow-card: 0 1px 2px 0 rgb(23 44 50 / 0.04);
 }
